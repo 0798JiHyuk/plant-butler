@@ -10,8 +10,8 @@ const boxOf = (s: { x: number; y: number }): Box => ({ left: s.x - SIGN_SIZE.wid
 const assetNames = Object.keys(import.meta.glob('/public/assets/garden/wood-wayfinder*.png')).map(p => p.split('/').pop());
 
 describe('마을 푯말 위치', () => {
-  it('길 안내 푯말은 카페와 정원 둘이다(학교는 건물 간판이 알려 준다)', () => {
-    expect(SIGNS.map(s => s.to).sort()).toEqual(['cafe', 'garden']);
+  it('길 안내 푯말은 정원 하나다(건물은 문 옆 이름표가 알려 준다)', () => {
+    expect(SIGNS.map(s => s.to)).toEqual(['garden']);
   });
   it('건물 그림과 화분·통에 겹치지 않는다', () => {
     for (const sign of SIGNS) for (const area of [...Object.values(BUILDING_AREAS), ...BUILDING_EXTRAS]) expect(overlaps(boxOf(sign), area), `${sign.to} ${sign.x},${sign.y}`).toBe(false);
