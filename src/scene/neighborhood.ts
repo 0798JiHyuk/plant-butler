@@ -4,6 +4,7 @@ import type { AppState } from '../core/types';
 import type Phaser from 'phaser';
 import { events } from '../core/events';
 import { copy } from '../core/copy';
+import { SIGNS, SIGN_SIZE, signText } from '../core/signs';
 import { SHOP_RANGE } from '../core/interaction';
 
 /** Measured adapter coordinates; the delivery's 1000x700 diagram is never used for collision. */
@@ -18,10 +19,10 @@ export function drawNeighborhood(scene:Phaser.Scene,canInteract:(point:{x:number
   };
   (['shop','cafe','school','work'] as const).forEach(interact);
   const sign=(x:number,y:number,text:string,left=false)=>{
-    scene.add.image(x,y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(112,82).setFlipX(left).setDepth(y);
+    scene.add.image(x,y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(SIGN_SIZE.width,SIGN_SIZE.height).setFlipX(left).setDepth(y);
     scene.add.text(x+(left?5:-5),y-46,text,{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(y+1);
   };
-  sign(2650,1740,copy.map.cafe);sign(2430,1360,copy.map.school);sign(2150,1850,copy.map.garden,true);
+  for(const s of SIGNS)sign(s.x,s.y,signText(s.to),s.left);
   const bench=scene.add.image(CAFE_BENCH.x,CAFE_BENCH.y,'decor_bench').setOrigin(.5,1).setDepth(CAFE_BENCH.y).setInteractive({useHandCursor:true});
   bench.on('pointerdown',()=>{if(canInteract(CAFE_BENCH))events.emit('seat-change',{id:'cafe-bench'});});
   // Board artwork is baked into the background; only story markings are overlaid.
