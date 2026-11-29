@@ -27,27 +27,30 @@ describe('마을 푯말 위치', () => {
   });
 });
 
-describe('건물 이름 간판', () => {
-  it('집·상점·카페·학교·직장에 하나씩 있다', () => {
-    expect(BOARDS.map(b => b.to).sort()).toEqual(['cafe', 'home', 'school', 'shop', 'work']);
+describe('건물 이름표', () => {
+  const posts = BOARDS.filter(b => b.post);
+  it('집·상점·카페·학교·직장 문 옆에 하나씩 서 있다', () => {
+    expect(posts.map(b => b.to).sort()).toEqual(['cafe', 'home', 'school', 'shop', 'work']);
   });
-  it('간판 글은 화면 문구에서 가져온다', () => {
+  it('이름은 화면 문구에서 가져온다', () => {
     expect(boardText('home')).toBe(copy.world.home);
     expect(boardText('shop')).toBe(copy.map.shop);
     expect(boardText('cafe')).toBe(copy.map.cafe);
     expect(boardText('school')).toBe(copy.map.school);
     expect(boardText('work')).toBe(copy.map.work);
   });
-  it('각 건물 그림 안, 문보다 위에 있다', () => {
-    for (const board of BOARDS) {
-      const area = BUILDING_AREAS[board.to];
-      expect(board.x, board.to).toBeGreaterThan(area.left);
-      expect(board.x, board.to).toBeLessThan(area.right);
-      expect(board.y, board.to).toBeGreaterThan(area.top);
-      expect(board.y, board.to).toBeLessThan(LANDMARKS[board.to].y - 200);
+  it('문 앞에 서면 보인다: 화면 높이(위아래 약 195px) 안, 문에서 가깝다', () => {
+    for (const post of posts) {
+      const door = LANDMARKS[post.to];
+      expect(Math.abs(post.y - door.y), post.to).toBeLessThanOrEqual(30);
+      expect(post.y - 70, post.to).toBeGreaterThan(door.y - 150); // 이름판 윗부분까지 화면 안
+      expect(Math.abs(post.x - door.x), post.to).toBeLessThanOrEqual(260);
     }
   });
-  it('상점은 그림에 이미 있는 빈 간판에 글자만 쓴다', () => {
-    expect(BOARDS.filter(b => !b.framed).map(b => b.to)).toEqual(['shop']);
+  it('계단과 문을 가리지 않게 문에서 옆으로 떨어져 있다', () => {
+    for (const post of posts) expect(Math.abs(post.x - LANDMARKS[post.to].x), post.to).toBeGreaterThanOrEqual(125);
+  });
+  it('상점은 그림에 이미 있는 빈 간판에도 글자를 쓴다', () => {
+    expect(BOARDS.filter(b => !b.post).map(b => b.to)).toEqual(['shop']);
   });
 });

@@ -22,12 +22,15 @@ export function drawNeighborhood(scene:Phaser.Scene,canInteract:(point:{x:number
     scene.add.image(s.x,s.y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(SIGN_SIZE.width,SIGN_SIZE.height).setFlipX(!!s.left).setDepth(s.y);
     scene.add.text(s.x+(s.left?5:-5),s.y-46,signText(s.to),{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(s.y+1);
   }
-  // 건물 이름 간판: 건물 위에 얹는다. 새싹이는 건물 안으로 못 들어가므로 간판을 가리지 않는다.
+  // 건물 이름표: 문 옆에 세운 팻말. 새싹이가 앞뒤로 지나가면 높이(y)에 맞게 가려진다.
   for(const board of BOARDS){
-    const label=scene.add.text(board.x,board.y,boardText(board.to),{fontFamily:"'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fontSize:'28px',fontStyle:'bold',color:'#4a2f1a'}).setOrigin(.5).setResolution(2).setDepth(6);
-    if(!board.framed)continue;
-    const w=label.width+36,h=label.height+16;
-    scene.add.graphics().setDepth(5).fillStyle(0xf6e3b4,1).fillRoundedRect(board.x-w/2,board.y-h/2,w,h,12).lineStyle(5,0x6b4a2c,1).strokeRoundedRect(board.x-w/2,board.y-h/2,w,h,12);
+    const label=scene.add.text(board.x,board.post?board.y-50:board.y,boardText(board.to),{fontFamily:"'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fontSize:board.post?'20px':'28px',fontStyle:'bold',color:'#4a2f1a'}).setOrigin(.5).setResolution(2);
+    if(!board.post){label.setDepth(6);continue;}
+    const w=label.width+28,top=board.y-68;
+    scene.add.graphics().setDepth(board.y)
+      .fillStyle(0x7a5432,1).fillRect(board.x-5,board.y-34,10,34).lineStyle(2,0x4a2f1a,1).strokeRect(board.x-5,board.y-34,10,34)
+      .fillStyle(0xf6e3b4,1).fillRoundedRect(board.x-w/2,top,w,36,9).lineStyle(4,0x6b4a2c,1).strokeRoundedRect(board.x-w/2,top,w,36,9);
+    label.setDepth(board.y+1);
   }
   const bench=scene.add.image(CAFE_BENCH.x,CAFE_BENCH.y,'decor_bench').setOrigin(.5,1).setDepth(CAFE_BENCH.y).setInteractive({useHandCursor:true});
   bench.on('pointerdown',()=>{if(canInteract(CAFE_BENCH))events.emit('seat-change',{id:'cafe-bench'});});
