@@ -15,7 +15,6 @@ export const DECOR_KINDS = ['flowerpot', 'table', 'shelf', 'bench', 'birdbath', 
 
 export function preloadAssets(scene: Phaser.Scene): void {
   scene.load.image('wood_wayfinder', `${base}assets/garden/wood-wayfinder.png`);
-  scene.load.image('wood_wayfinder_up', `${base}assets/garden/wood-wayfinder-up.png`);
   scene.load.image('map_board', `${base}assets/garden/map-board.png`);
   scene.load.image('moru_shop', `${base}assets/garden/moru-shop.png`);
   scene.load.image('cafe_exterior', `${base}assets/garden/cafe-exterior.png`);

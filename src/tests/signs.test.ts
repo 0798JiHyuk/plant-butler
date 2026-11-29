@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { BOARDS, SIGNS, boardText, signSize, signText } from '../core/signs';
+import { BOARDS, SIGNS, SIGN_SIZE, boardText } from '../core/signs';
 import { BUILDING_AREAS, BUILDING_EXTRAS, LANDMARKS, roadDistance } from '../core/worldGeometry';
 import { copy } from '../core/copy';
 
 type Box = { left: number; right: number; top: number; bottom: number };
 const overlaps = (a: Box, b: Box) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 /** 푯말 그림이 차지하는 네모(발밑 가운데가 좌표). */
-const boxOf = (s: (typeof SIGNS)[number]): Box => { const { width, height } = signSize(s); return { left: s.x - width / 2, right: s.x + width / 2, top: s.y - height, bottom: s.y }; };
-const audio = Object.keys(import.meta.glob('/public/assets/garden/wood-wayfinder*.png')).map(p => p.split('/').pop());
+const boxOf = (s: { x: number; y: number }): Box => ({ left: s.x - SIGN_SIZE.width / 2, right: s.x + SIGN_SIZE.width / 2, top: s.y - SIGN_SIZE.height, bottom: s.y });
+const assetNames = Object.keys(import.meta.glob('/public/assets/garden/wood-wayfinder*.png')).map(p => p.split('/').pop());
 
 describe('마을 푯말 위치', () => {
-  it('카페·학교·정원 푯말이 하나씩 있다', () => {
-    expect(SIGNS.map(s => s.to).sort()).toEqual(['cafe', 'garden', 'school']);
+  it('길 안내 푯말은 카페와 정원 둘이다(학교는 건물 간판이 알려 준다)', () => {
+    expect(SIGNS.map(s => s.to).sort()).toEqual(['cafe', 'garden']);
   });
   it('건물 그림과 화분·통에 겹치지 않는다', () => {
     for (const sign of SIGNS) for (const area of [...Object.values(BUILDING_AREAS), ...BUILDING_EXTRAS]) expect(overlaps(boxOf(sign), area), `${sign.to} ${sign.x},${sign.y}`).toBe(false);
@@ -22,17 +22,8 @@ describe('마을 푯말 위치', () => {
       expect(roadDistance(sign.x, sign.y), sign.to).toBeLessThanOrEqual(220);
     }
   });
-  it('학교 푯말만 위쪽을 가리키고, 갈림길에서 학교 쪽으로 올라간 자리에 있다', () => {
-    const school = SIGNS.find(s => s.to === 'school')!;
-    expect(school.up).toBe(true);
-    expect(SIGNS.filter(s => s.up).length).toBe(1);
-    expect(school.y).toBeLessThanOrEqual(1200);
-    expect(school.y).toBeGreaterThan(BUILDING_AREAS.school.bottom + 200);
-    expect(signText('school')).toBe(copy.map.school);
-  });
   it('푯말 그림 파일이 있다', () => {
-    expect(audio).toContain('wood-wayfinder.png');
-    expect(audio).toContain('wood-wayfinder-up.png');
+    expect(assetNames).toContain('wood-wayfinder.png');
   });
 });
 

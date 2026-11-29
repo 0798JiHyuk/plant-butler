@@ -4,7 +4,7 @@ import type { AppState } from '../core/types';
 import type Phaser from 'phaser';
 import { events } from '../core/events';
 import { copy } from '../core/copy';
-import { BOARDS, SIGNS, boardText, signSize, signText } from '../core/signs';
+import { BOARDS, SIGNS, SIGN_SIZE, boardText, signText } from '../core/signs';
 import { SHOP_RANGE } from '../core/interaction';
 
 /** Measured adapter coordinates; the delivery's 1000x700 diagram is never used for collision. */
@@ -19,10 +19,8 @@ export function drawNeighborhood(scene:Phaser.Scene,canInteract:(point:{x:number
   };
   (['shop','cafe','school','work'] as const).forEach(interact);
   for(const s of SIGNS){
-    const {width,height}=signSize(s),text=signText(s.to);
-    scene.add.image(s.x,s.y,s.up?'wood_wayfinder_up':'wood_wayfinder').setOrigin(.5,1).setDisplaySize(width,height).setFlipX(!!s.left).setDepth(s.y);
-    // 글자는 화살표 판 가운데. 위 방향 푯말은 판이 세로라 더 위에 있다.
-    scene.add.text(s.x+(s.up?0:s.left?5:-5),s.y-(s.up?70:46),text,{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(s.y+1);
+    scene.add.image(s.x,s.y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(SIGN_SIZE.width,SIGN_SIZE.height).setFlipX(!!s.left).setDepth(s.y);
+    scene.add.text(s.x+(s.left?5:-5),s.y-46,signText(s.to),{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(s.y+1);
   }
   // 건물 이름 간판: 건물 위에 얹는다. 새싹이는 건물 안으로 못 들어가므로 간판을 가리지 않는다.
   for(const board of BOARDS){
