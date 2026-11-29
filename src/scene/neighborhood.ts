@@ -4,7 +4,7 @@ import type { AppState } from '../core/types';
 import type Phaser from 'phaser';
 import { events } from '../core/events';
 import { copy } from '../core/copy';
-import { BOARDS, SIGNS, SIGN_SIZE, boardText, signText } from '../core/signs';
+import { BOARDS, NAME_POST, SIGNS, SIGN_SIZE, boardText, signText } from '../core/signs';
 import { SHOP_RANGE } from '../core/interaction';
 
 /** Measured adapter coordinates; the delivery's 1000x700 diagram is never used for collision. */
@@ -22,15 +22,14 @@ export function drawNeighborhood(scene:Phaser.Scene,canInteract:(point:{x:number
     scene.add.image(s.x,s.y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(SIGN_SIZE.width,SIGN_SIZE.height).setFlipX(!!s.left).setDepth(s.y);
     scene.add.text(s.x+(s.left?5:-5),s.y-46,signText(s.to),{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(s.y+1);
   }
-  // 건물 이름표: 문 옆에 세운 팻말. 새싹이가 앞뒤로 지나가면 높이(y)에 맞게 가려진다.
+  // 건물 이름표: 문 옆에 세운 팻말 그림 위에 이름을 얹는다. 새싹이가 앞뒤로 지나가면 높이(y)에 맞게 가려진다.
+  // 크게 그린 그림을 줄여 보여서 부드럽게(LINEAR=0) 샘플링한다. 이 파일은 map.ts를 거쳐 테스트에도 읽혀 Phaser 값을 가져오지 않는다.
+  scene.textures.get('name_signpost').setFilter(0 as Phaser.Textures.FilterMode);
   for(const board of BOARDS){
-    const label=scene.add.text(board.x,board.post?board.y-50:board.y,boardText(board.to),{fontFamily:"'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fontSize:board.post?'20px':'28px',fontStyle:'bold',color:'#4a2f1a'}).setOrigin(.5).setResolution(2);
-    if(!board.post){label.setDepth(6);continue;}
-    const w=label.width+28,top=board.y-68;
-    scene.add.graphics().setDepth(board.y)
-      .fillStyle(0x7a5432,1).fillRect(board.x-5,board.y-34,10,34).lineStyle(2,0x4a2f1a,1).strokeRect(board.x-5,board.y-34,10,34)
-      .fillStyle(0xf6e3b4,1).fillRoundedRect(board.x-w/2,top,w,36,9).lineStyle(4,0x6b4a2c,1).strokeRoundedRect(board.x-w/2,top,w,36,9);
-    label.setDepth(board.y+1);
+    const style={fontFamily:"'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fontSize:board.post?'18px':'28px',fontStyle:'bold',color:'#4a2f1a'};
+    if(!board.post){scene.add.text(board.x,board.y,boardText(board.to),style).setOrigin(.5).setResolution(2).setDepth(6);continue;}
+    scene.add.image(board.x,board.y,'name_signpost').setOrigin(.5,1).setDisplaySize(NAME_POST.width,NAME_POST.height).setDepth(board.y);
+    scene.add.text(board.x,board.y-NAME_POST.textFromBottom,boardText(board.to),style).setOrigin(.5).setResolution(2).setDepth(board.y+1);
   }
   const bench=scene.add.image(CAFE_BENCH.x,CAFE_BENCH.y,'decor_bench').setOrigin(.5,1).setDepth(CAFE_BENCH.y).setInteractive({useHandCursor:true});
   bench.on('pointerdown',()=>{if(canInteract(CAFE_BENCH))events.emit('seat-change',{id:'cafe-bench'});});

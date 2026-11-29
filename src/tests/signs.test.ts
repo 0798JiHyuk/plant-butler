@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOARDS, SIGNS, SIGN_SIZE, boardText } from '../core/signs';
+import { BOARDS, NAME_POST, SIGNS, SIGN_SIZE, boardText } from '../core/signs';
 import { BUILDING_AREAS, BUILDING_EXTRAS, LANDMARKS, roadDistance } from '../core/worldGeometry';
 import { copy } from '../core/copy';
 
@@ -43,12 +43,19 @@ describe('건물 이름표', () => {
     for (const post of posts) {
       const door = LANDMARKS[post.to];
       expect(Math.abs(post.y - door.y), post.to).toBeLessThanOrEqual(30);
-      expect(post.y - 70, post.to).toBeGreaterThan(door.y - 150); // 이름판 윗부분까지 화면 안
+      expect(post.y - NAME_POST.height, post.to).toBeGreaterThan(door.y - 150); // 이름판 윗부분까지 화면 안
       expect(Math.abs(post.x - door.x), post.to).toBeLessThanOrEqual(260);
     }
   });
   it('계단과 문을 가리지 않게 문에서 옆으로 떨어져 있다', () => {
     for (const post of posts) expect(Math.abs(post.x - LANDMARKS[post.to].x), post.to).toBeGreaterThanOrEqual(125);
+  });
+  it('이름표 그림 파일이 있고, 글자 자리는 판 안이다', () => {
+    const files = Object.keys(import.meta.glob('/public/assets/garden/name-signpost.png'));
+    expect(files.length).toBe(1);
+    expect(NAME_POST.textFromBottom).toBeGreaterThan(NAME_POST.height * 0.4);
+    expect(NAME_POST.textFromBottom).toBeLessThan(NAME_POST.height * 0.8);
+    expect(NAME_POST.textWidth).toBeLessThan(NAME_POST.width);
   });
   it('상점은 그림에 이미 있는 빈 간판에도 글자를 쓴다', () => {
     expect(BOARDS.filter(b => !b.post).map(b => b.to)).toEqual(['shop']);

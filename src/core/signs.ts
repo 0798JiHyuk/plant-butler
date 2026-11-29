@@ -19,14 +19,19 @@ export const signText = (to: SignTarget): string => copy.map[to];
 
 export type BoardTarget = 'home' | 'shop' | 'cafe' | 'school' | 'work';
 /**
+ * 문 옆 이름표 그림(public/assets/garden/name-signpost.png, tools/make_name_signpost.py)의 화면 크기.
+ * textFromBottom: 발밑에서 판 가운데까지의 높이. textWidth: 글자가 들어갈 판 안쪽 폭.
+ */
+export const NAME_POST = { width: 140, height: 108, textFromBottom: 66, textWidth: 118 } as const;
+/**
  * 건물 이름표. post: true는 문 옆 땅에 세우는 팻말(좌표는 발밑)이다. 평소 화면은 새싹이 위로 약 195px까지만 보여서
  * 지붕에 달면 문 앞에서 안 보인다. post: false는 상점 그림에 이미 있는 빈 간판에 글자만 쓴다(좌표는 글자 가운데).
  */
 export const BOARDS: readonly { to: BoardTarget; x: number; y: number; post: boolean }[] = [
   { to: 'home', x: 1275, y: 1620, post: true },
   { to: 'shop', x: 1965, y: 1885, post: true },
-  { to: 'cafe', x: 2975, y: 1905, post: true },
-  { to: 'school', x: 2245, y: 810, post: true },
+  { to: 'cafe', x: 2950, y: 1905, post: true },
+  { to: 'school', x: 2232, y: 810, post: true },
   { to: 'work', x: 3660, y: 815, post: true },
   { to: 'shop', x: 1893, y: 1473, post: false },
 ];
