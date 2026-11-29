@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { auth } from '@/lib/auth';
 import { copy } from '@/core/copy';
 import { openModal } from '@/ui/modal';
@@ -9,7 +9,6 @@ import { store } from '@/core/store';
 export function Account() {
   const state = useSyncExternalStore(auth.subscribe, auth.getSnapshot);
   const sync = useSyncExternalStore(gardenSync.subscribe, gardenSync.getSnapshot);
-  const [confirm, setConfirm] = useState(false);
   const text = copy.account;
   return <section className="panel settings" style={{ width: 600 }} role="dialog" aria-label={text.title} aria-busy={state.busy}>
     <PanelHead title={text.title} />
@@ -28,16 +27,6 @@ export function Account() {
       {sync.phase === 'error' && <button className="btn btn-secondary" onClick={() => void gardenSync.refresh()}>{text.retry}</button>}
       {sync.phase === 'pending' && <button className="btn btn-secondary" onClick={() => void gardenSync.flush()}>{text.save}</button>}
       {state.error && <p className="panel-note" role="alert">{text.errors[state.error]}</p>}
-      {sync.phase === 'conflict' ? null : confirm && state.status === 'connected' ? <>
-        <p className="panel-note">{text.logoutNotice}</p>
-        <div className="btn-pair">
-          <button className="btn btn-secondary" disabled={state.busy} onClick={async () => { await gardenSync.flush(); await auth.signOut(); setConfirm(false); }}>{text.logout}</button>
-          <button className="btn btn-secondary" disabled={state.busy} onClick={() => setConfirm(false)}>{text.cancel}</button>
-        </div>
-      </> : <div className="btn-pair">
-        {state.status === 'signed-out' && <button className="btn btn-secondary" disabled={state.busy} onClick={()=>void auth.google()}>{text.login}</button>}
-        {state.status === 'connected' && <button className="btn btn-secondary" disabled={state.busy} onClick={() => setConfirm(true)}>{text.logout}</button>}
-      </div>}
     </div>
   </section>;
 }

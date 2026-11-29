@@ -19,12 +19,12 @@ port = 54323
 [auth]
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://127.0.0.1:5173"]
-enable_anonymous_sign_ins = false
+enable_anonymous_sign_ins = true
 
 # JWT is validated via Auth /user in the handler before any OpenAI request.
 [functions.verify-activity]
 verify_jwt = false
 
-# Google identity is validated with Auth /user inside the handler.
+# Auth identity is validated with Auth /user inside the handler.
 [functions.send-feedback]
 verify_jwt = false

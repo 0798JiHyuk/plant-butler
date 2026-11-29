@@ -45,7 +45,7 @@ export const copy = {
     nuriNote:'큰 나무·돌담·돌만 남긴 지도예요.',moruNote:'동네에 나 있는 길만 남긴 지도예요.',pioNote:'아직 걸어보지 않은 곳의 안개만 남긴 지도예요. 장소를 발견하면 안개가 걷혀요.',togetherNote:'나무와 돌·길·아직 발견하지 않은 곳의 안개를 겹쳤어요.',mineNote:'지금 남기고 싶은 이름과 표식',blankNote:'이름칸은 비워두어도 돼요.',
     edit:'내 지도에 표시 남기기',name:'지도 이름',nameHint:'이름은 나중에 정해도 돼요.',markHint:'장소를 고르고 원하는 표식을 남겨보세요.',place:{tree:'나무 그늘',home:'집 앞',entrance:'정원 입구',stones:'돌 옆',shelf:'선반 옆'},symbol:{leaf:'잎',stone:'돌',arrow:'길 표시',sound:'소리',quiet:'조용한 자리'},remove:'표식 지우기',save:'이 지도 남기기',empty:'이름은 일단 비워두기',cancel:'나중에 정하기',invalid:'이름이나 표식 하나를 남겨 주세요.',
     treeLabel:'그늘',stoneLabel:'돌을 보고 싶을 때',homeLabel:'집으로 가는 길',soundLabel:'소리가 들리는 곳',quietLabel:'조용한 자리'},
-  login: { title:'틈새정원', subtitle:'작은 일을 해본 날도, 쉬어가는 날도 돌아올 자리.', notice:'Google 계정으로 로그인하면 정원과 이야기를 이어갈 수 있어요.', button:'Google로 시작하기', checking:'로그인을 확인하고 있어요.', loading:'계정의 정원을 불러오고 있어요.', setup:'로그인 연결 설정을 확인해 주세요.', retry:'다시 확인', signOut:'다른 Google 계정으로 로그인', error:'연결이 보류됐어요. 다시 시도해 주세요.' },
+  login: { title:'틈새정원', subtitle:'작은 일을 해본 날도, 쉬어가는 날도 돌아올 자리.', notice:'이 브라우저에서 이어할 수 있도록 정원을 준비해요.', button:'시작하기', checking:'정원을 준비하고 있어요.', loading:'정원을 불러오고 있어요.', setup:'정원 연결 설정을 확인해 주세요.', retry:'다시 확인', signOut:'돌아가기', error:'연결이 보류됐어요. 다시 시도해 주세요.' },
   map: {
     open: '지도 보자', inspect: '가까이에서 살펴보기', showOnMap: '지도에서 위치 보기', guiding: '표시한 곳으로 걸어가요', nextClue: '다음 이야기', insideHome: '집 밖에서 길을 확인해요', arrived: '가까이 왔어요',
     direction: {north:'위쪽',south:'아래쪽',east:'오른쪽',west:'왼쪽',northEast:'오른쪽 위',northWest:'왼쪽 위',southEast:'오른쪽 아래',southWest:'왼쪽 아래'}, title: '내가 걸어본 동네', close: '닫기', fold: '화면 접기', unfold: '화면 펼치기',
@@ -144,9 +144,9 @@ export const copy = {
     cameraError: '카메라를 사용할 수 없어요. 권한을 확인하거나 사진 없이 계속해 주세요.',
   },
   account: {
-    title: '계정 연결',
-    status: { checking: '계정을 확인하고 있어요.', local: 'Google 로그인 연결 설정을 확인해 주세요.', 'signed-out': 'Google 로그인이 필요해요.', connected: 'Google 계정으로 연결되어 있어요.' },
-    localNotice: '정원·씨앗·가방·활동 기록을 계정에 저장해요. 저장 상태를 확인한 뒤 다른 기기에서 이어할 수 있어요.',
+    title: '진행 저장',
+    status: { checking: '계정을 확인하고 있어요.', local: '정원 연결 설정을 확인해 주세요.', 'signed-out': '정원 연결을 다시 확인해 주세요.', connected: '이 브라우저의 익명 계정에 연결되어 있어요.' },
+    localNotice: '정원·씨앗·가방·활동 기록을 익명 계정에 저장해요. 이 브라우저에서 이어할 수 있어요. 브라우저 데이터를 지우거나 다른 브라우저·기기를 사용하면 이전 진행에 다시 접근하지 못할 수 있어요.',
     login: 'Google로 로그인',
     logout: '로그아웃', cancel: '돌아가기',
     logoutNotice: '서버에 저장된 진행은 같은 Google 계정으로 이어할 수 있어요. 아직 저장되지 않은 진행은 이 브라우저에 남아요.',

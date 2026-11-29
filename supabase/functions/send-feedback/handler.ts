@@ -1,4 +1,4 @@
-import { isGoogleIdentity } from '../_shared/authPolicy.ts';
+import { isPortalIdentity } from '../_shared/authPolicy.ts';
 import { parseFeedback } from '../_shared/feedbackPolicy.ts';
 
 interface Config { apiKey?: string; from?: string; to?: string; supabaseUrl?: string; anonKey?: string; origins: string[] }
@@ -26,7 +26,7 @@ export function createFeedbackHandler(config: Config, request: typeof fetch = fe
       const auth = await request(`${config.supabaseUrl}/auth/v1/user`, {headers:{Authorization:authorization,apikey:config.anonKey},signal:AbortSignal.timeout(8000)});
       if (!auth.ok) return reply(401,'auth');
       const user: unknown = await auth.json();
-      if (!object(user) || typeof user.id !== 'string' || !isGoogleIdentity(user)) return reply(401,'auth');
+      if (!object(user) || typeof user.id !== 'string' || !isPortalIdentity(user)) return reply(401,'auth');
       // Bound streamed bodies even when Content-Length is absent or forged.
       const reader = req.body?.getReader();
       if (!reader) return reply(400,'input');
@@ -43,7 +43,7 @@ export function createFeedbackHandler(config: Config, request: typeof fetch = fe
       let body: unknown;
       try { body = JSON.parse(raw); } catch { return reply(400,'input'); }
       const input = parseFeedback(body);
-      if (!input || input.reply && (!email(user.email) || !user.email_confirmed_at)) return reply(400,'input');
+      if (!input || input.reply && (user.is_anonymous !== false || !email(user.email) || !user.email_confirmed_at)) return reply(400,'input');
       const now = Date.now();
       for (const [key,value] of attempts) if (value.until <= now) attempts.delete(key);
       const entry = attempts.get(user.id) ?? {until:now+60000,count:0};

@@ -7,7 +7,7 @@ function session(anonymous: boolean): Session {
   const user: User = { id: 'same-user', aud: 'authenticated', app_metadata: anonymous?{provider:'anonymous'}:{provider:'google',providers:['google']}, user_metadata: {}, created_at: '2026-11-04T00:00:00Z', is_anonymous: anonymous };
   return { user, access_token: 'fixture-token', refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 3600 };
 }
-function fixture(initial: Session | null = null) {
+function fixture(initial: Session | null = null, mode: 'google' | 'anonymous' = 'google') {
   let current = initial;
   let changed: (event: AuthChangeEvent, session: Session | null) => void = () => {};
   const api = {
@@ -24,7 +24,7 @@ function fixture(initial: Session | null = null) {
     signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     signOut: vi.fn(async () => { current = null; changed('SIGNED_OUT', null); return { error: null }; }),
   };
-  const service = createAuthService(() => ({ auth: api }) as unknown as Pick<SupabaseClient, 'auth'>);
+  const service = createAuthService(() => ({ auth: api }) as unknown as Pick<SupabaseClient, 'auth'>, mode);
   return { service, api, change(next: Session | null) { current = next; changed(next ? 'SIGNED_IN' : 'SIGNED_OUT', next); } };
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -68,5 +68,34 @@ describe('Google 필수 인증',()=>{
   it('Google 취소 콜백에도 새 익명 계정을 만들지 않는다',async()=>{
     vi.stubGlobal('window',{location:{origin:'http://localhost:5173',pathname:'/',href:'http://localhost:5173/?error=access_denied'}});
     const f=fixture();await f.service.initialize();expect(f.service.getSnapshot()).toMatchObject({status:'signed-out',error:'google'});expect(f.api.signInAnonymously).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('Portal anonymous authentication',()=>{
+  it('Creates only one anonymous session on concurrent initialization',async()=>{
+    const f=fixture(null,'anonymous');await Promise.all([f.service.initialize(),f.service.initialize()]);
+    expect(f.api.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(f.service.getSnapshot()).toMatchObject({status:'connected',userId:'same-user'});
+  });
+  it('Restores the same anonymous UID without creating a new account',async()=>{
+    const f=fixture(session(true),'anonymous');await f.service.initialize();await f.service.retry();
+    expect(f.api.signInAnonymously).not.toHaveBeenCalled();
+    expect(f.service.getSnapshot().userId).toBe('same-user');
+  });
+  it('Allows retry after signup failure without bypassing server restore',async()=>{
+    const f=fixture(null,'anonymous');f.api.signInAnonymously.mockRejectedValueOnce(new Error('network'));
+    await f.service.initialize();expect(f.service.getSnapshot()).toMatchObject({status:'signed-out',error:'request'});
+    await f.service.retry();expect(f.service.getSnapshot()).toMatchObject({status:'connected',error:null});
+  });
+  it('Does not discard anonymous access through logout or OAuth',async()=>{
+    const f=fixture(session(true),'anonymous');await f.service.initialize();await f.service.signOut();await f.service.google();
+    expect(f.api.signOut).not.toHaveBeenCalled();expect(f.api.signInWithOAuth).not.toHaveBeenCalled();
+    expect(f.service.getSnapshot().status).toBe('connected');
+  });
+  it('Does not replace an unexpected existing identity',async()=>{
+    const f=fixture(session(false),'anonymous');await f.service.initialize();
+    expect(f.service.getSnapshot().status).toBe('signed-out');
+    expect(f.api.signOut).not.toHaveBeenCalled();expect(f.api.signInAnonymously).not.toHaveBeenCalled();
   });
 });

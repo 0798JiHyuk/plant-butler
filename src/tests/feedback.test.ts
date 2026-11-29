@@ -29,10 +29,10 @@ describe('문의·후기 전송',()=>{
     expect(JSON.parse(String(f.api.mock.calls[1][1]?.body)).reply_to).toBe(user.email);
     const g=fixture();g.api.mockResolvedValueOnce(json({...user,email_confirmed_at:null}));expect((await g.handler(req({...input,reply:true}))).status).toBe(400);expect(g.api).toHaveBeenCalledTimes(1);
   });
-  it('미로그인·익명·다른 출처는 이메일 발송을 하지 않는다',async()=>{
+  it('미로그인·다른 공급자·다른 출처는 이메일 발송을 하지 않는다',async()=>{
     const f=fixture();expect((await f.handler(req(input,{authorization:''}))).status).toBe(401);expect(f.api).not.toHaveBeenCalled();
     expect((await f.handler(req(input,{origin:'https://other.example'}))).status).toBe(403);
-    f.api.mockResolvedValueOnce(json({...user,is_anonymous:true}));expect((await f.handler(req())).status).toBe(401);expect(f.api).toHaveBeenCalledTimes(1);
+    f.api.mockResolvedValueOnce(json({...user,is_anonymous:false,app_metadata:{provider:'email'}}));expect((await f.handler(req())).status).toBe(401);expect(f.api).toHaveBeenCalledTimes(1);
   });
   it('설정 누락·큰 본문·잘못된 입력을 차단한다',async()=>{
     const f=fixture();expect((await createFeedbackHandler({...f.config,apiKey:undefined},f.api)(req())).status).toBe(503);
@@ -49,4 +49,12 @@ describe('문의·후기 전송',()=>{
     const f=fixture();f.api.mockImplementation(async url=>{if(String(url).includes('/auth/v1/user'))return json(user);throw new Error('private');});
     for(let i=0;i<3;i++)expect((await f.handler(req())).status).toBe(502);
   });
+});
+
+it('Anonymous feedback cannot forge a reply email',async()=>{
+  const f=fixture();f.api.mockResolvedValueOnce(json({id:'anonymous-user',is_anonymous:true}));
+  expect((await f.handler(req())).status).toBe(200);
+  const g=fixture();g.api.mockResolvedValueOnce(json({...user,is_anonymous:true}));
+  expect((await g.handler(req({...input,reply:true}))).status).toBe(400);
+  expect(g.api).toHaveBeenCalledTimes(1);
 });

@@ -20,9 +20,14 @@ const request = (body: unknown = { activityId: 'cafe', image }, headers = {}) =>
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('사진 확인 서버', () => {
-  it('기존 익명 토큰은 Google 전용 사진 API에서도 차단한다',async()=>{
-    const f=fixture();f.api.mockResolvedValueOnce(json({id:'legacy-guest',is_anonymous:true,app_metadata:{provider:'anonymous'}}));
+  it('다른 공급자의 토큰은 사진 API에서 차단한다',async()=>{
+    const f=fixture();f.api.mockResolvedValueOnce(json({id:'other-provider',is_anonymous:false,app_metadata:{provider:'email'}}));
     expect((await f.handler(request())).status).toBe(401);expect(f.api).toHaveBeenCalledTimes(1);
+  });
+  it('Auth 서버로 확인한 익명 사용자도 기존 사진 확인을 요청할 수 있다',async()=>{
+    const f=fixture();f.api.mockResolvedValueOnce(json({id:'portal-user',is_anonymous:true}));
+    expect((await f.handler(request())).status).toBe(200);
+    expect(f.api).toHaveBeenCalledTimes(2);
   });
   it('정책이 있는 활동만 적용하고 시간·대화·개인 계획은 대상이 아니다', () => {
     for (const id of Object.keys(photoPolicies)) expect(activities.some(a => a.id === id)).toBe(true);

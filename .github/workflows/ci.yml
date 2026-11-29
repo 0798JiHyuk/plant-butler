@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [s0-web-demo-base, main]
+    branches: [s0-web-demo-base, main, s0-portal-anonymous]
   push:
-    branches: [s0-web-demo-base, main]
+    branches: [s0-web-demo-base, main, s0-portal-anonymous]
   workflow_dispatch:
 
 concurrency:
@@ -38,6 +38,8 @@ jobs:
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector > "$RUNNER_TEMP/supabase-start.log" 2>&1
       - name: Test RLS, RPC and snapshot compatibility
         run: node tools/db-upgrade-check.mjs && npm run db:test
+      - name: Test separate portal access policy
+        run: node tools/db-portal-check.mjs
       - name: Check generated public schema types
         run: npm run db:types:check
       - name: Backup and restore rehearsal

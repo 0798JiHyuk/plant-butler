@@ -17,17 +17,16 @@ export function SessionGate({stage,onAccessChange}:{stage:HTMLElement;onAccessCh
   const ready=session.status==='connected'&&!!session.userId&&loaded===session.userId;
   useEffect(()=>{onAccessChange(ready);},[ready,onAccessChange]);
   if(ready)return <App stage={stage}/>;
-  if(session.status==='connected'&&sync.phase==='conflict')return <div className="login-gate login-conflict interactive"><Account/><button className="btn-chip login-switch-account" onClick={()=>void auth.signOut()}>{copy.login.signOut}</button></div>;
+  if(session.status==='connected'&&sync.phase==='conflict')return <div className="login-gate login-conflict interactive"><Account/></div>;
   return <section className="login-gate interactive" role="main" aria-label={copy.login.title}>
     <div className="login-card">
       <span className="login-sprout"><SproutImg/></span>
       <h1>{copy.login.title}</h1><p>{copy.login.subtitle}</p>
+      <p className="panel-note">{copy.account.localNotice}</p>
       <p className="login-notice" role="status">{session.status==='checking'?copy.login.checking:session.status==='local'?copy.login.setup:session.status==='connected'?copy.login.loading:copy.login.notice}</p>
       {(session.error||sync.phase==='error')&&<p role="alert">{copy.login.error}</p>}
-      {session.status==='signed-out'&&<button className="btn btn-primary" disabled={session.busy} onClick={()=>void auth.google()}>{copy.login.button}</button>}
-      {(session.error||session.status==='local')&&<button className="btn btn-secondary" disabled={session.busy} onClick={()=>void auth.retry()}>{copy.login.retry}</button>}
+      {(session.error||session.status==='local'||session.status==='signed-out')&&<button className="btn btn-secondary" disabled={session.busy} onClick={()=>void auth.retry()}>{copy.login.retry}</button>}
       {session.status==='connected'&&sync.phase==='error'&&<button className="btn btn-primary" onClick={()=>void gardenSync.refresh()}>{copy.login.retry}</button>}
-      {session.status==='connected'&&<button className="btn-chip" onClick={()=>void auth.signOut()}>{copy.login.signOut}</button>}
     </div>
   </section>;
 }

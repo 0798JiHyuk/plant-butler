@@ -45,7 +45,7 @@ export function Feedback() {
       <label>{text.message}<textarea value={message} disabled={busy} maxLength={FEEDBACK_MAX_LENGTH} placeholder={text.placeholder} onChange={e=>setMessage(e.target.value)} required/></label>
       <small>{message.length}/{FEEDBACK_MAX_LENGTH}</small>
       <p className="panel-note">{text.privacy}</p>
-      {kind !== 'feedback' && <>
+      {kind !== 'feedback' && email && <>
         <label className="switch"><input type="checkbox" disabled={busy || !email} checked={reply} onChange={e=>setReply(e.target.checked)}/><span>{text.reply}</span></label>
         {reply && <p className="panel-note">{text.replyNotice}<br/>{email}</p>}
         {!email && <p className="panel-note">{text.noEmail}</p>}

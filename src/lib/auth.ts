@@ -12,7 +12,7 @@ export interface AuthState {
   error: 'request' | 'google' | null;
 }
 
-export function createAuthService(provide: () => AuthApi | null | Promise<AuthApi | null>) {
+export function createAuthService(provide: () => AuthApi | null | Promise<AuthApi | null>, mode: 'google' | 'anonymous' = 'google') {
   let state: AuthState = { status: 'checking', userId: null, busy: false, error: null };
   const listeners = new Set<() => void>();
   let operation: Promise<void> | null = null;
@@ -21,8 +21,9 @@ export function createAuthService(provide: () => AuthApi | null | Promise<AuthAp
     state = { ...state, ...patch };
     listeners.forEach(listener => listener());
   };
+  const accepted = (user: User | null) => mode === 'anonymous' ? user?.is_anonymous === true : isGoogleUser(user);
   const userChanged = (user: User | null) => publish({
-    status: isGoogleUser(user)?'connected':'signed-out', userId: isGoogleUser(user)?user!.id:null,
+    status: accepted(user)?'connected':'signed-out', userId: accepted(user)?user!.id:null,
   });
   function run(action: (api: AuthApi) => Promise<void>, error: AuthState['error'] = 'request'): Promise<void> {
     if (operation) return operation;
@@ -39,6 +40,14 @@ export function createAuthService(provide: () => AuthApi | null | Promise<AuthAp
   async function restoreSession(api:AuthApi) {
     const {data,error}=await api.auth.getSession();
     if(error)throw error;
+    if(mode === 'anonymous' && !data.session) {
+      const result = await api.auth.signInAnonymously();
+      if(result.error)throw result.error;
+      if(!accepted(result.data.user))throw new Error('Anonymous session unavailable');
+      userChanged(result.data.user);
+      return;
+    }
+    // Never sign out or replace an unexpected existing identity automatically.
     userChanged(data.session?.user??null);
   }
   return {
@@ -65,11 +74,12 @@ export function createAuthService(provide: () => AuthApi | null | Promise<AuthAp
     },
     retry: () => run(restoreSession),
     google: () => run(async api => {
+      if(mode === 'anonymous')return;
       const options={redirectTo:`${window.location.origin}${window.location.pathname}`};
       const {error}=await api.auth.signInWithOAuth({provider:'google',options});
       if(error)throw error;
     },'google'),
-    signOut: () => state.status !== 'connected' ? Promise.resolve() : run(async api => {
+    signOut: () => mode === 'anonymous' || state.status !== 'connected' ? Promise.resolve() : run(async api => {
       const { error } = await api.auth.signOut({ scope: 'local' });
       if (error) throw error;
       userChanged(null);
@@ -77,9 +87,9 @@ export function createAuthService(provide: () => AuthApi | null | Promise<AuthAp
   };
 }
 
-export const auth = createAuthService(getSupabaseClient);
+export const auth = createAuthService(getSupabaseClient, 'anonymous');
 
-/** Google 세션만 반환한다. 로그인·서버 복원이 끝나기 전에는 진입 화면에서 대기한다. */
+/** 이 배포의 익명 세션과 서버 진행 복원이 준비된 뒤 게임에 진입한다. */
 export async function ensureSession(): Promise<string | null> {
   await auth.initialize();
   return auth.getSnapshot().userId;

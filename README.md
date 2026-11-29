@@ -1,5 +1,9 @@
 # 식물집사 — 일상 회복 앱 데모
 
+**이 브랜치는 게임모음 사이트용 자동 익명 로그인 버전입니다.**
+기존 서비스와 별도 배포하며 설정은 [PORTAL_DEPLOYMENT.md](PORTAL_DEPLOYMENT.md)를 따릅니다.
+아래 Google 로그인 설명은 원본 서비스 기준입니다.
+
 작은 현실 행동을 고르고 기록하면 정원에 쌓이는 React/Vite/Phaser 웹게임입니다. Google 로그인이 필요하며 Supabase에 계정별 진행을 저장합니다.
 
 DB 변경·새 환경 구축·백업·복구 절차는 [supabase/MIGRATIONS.md](supabase/MIGRATIONS.md)를 기준으로 합니다.
