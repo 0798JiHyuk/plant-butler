@@ -81,10 +81,10 @@ body { font-family: var(--font); color: var(--ink); -webkit-user-select: none; u
   background: rgba(255,255,255,.28); border: 3px solid rgba(255,255,255,.55); touch-action: none;
 }
 .joystick .arrow { position: absolute; width: 0; height: 0; border: 8px solid transparent; opacity: .75; }
-.joystick .up { left: 40px; top: 6px; border-bottom-color: #fff; border-top-width: 0; }
-.joystick .down { left: 40px; bottom: 6px; border-top-color: #fff; border-bottom-width: 0; }
-.joystick .left { top: 40px; left: 6px; border-right-color: #fff; border-left-width: 0; }
-.joystick .right { top: 40px; right: 6px; border-left-color: #fff; border-right-width: 0; }
+.joystick .up { left: 50%; top: 6px; transform: translateX(-50%); border-bottom-color: #fff; border-top-width: 0; }
+.joystick .down { left: 50%; bottom: 6px; transform: translateX(-50%); border-top-color: #fff; border-bottom-width: 0; }
+.joystick .left { top: 50%; left: 6px; transform: translateY(-50%); border-right-color: #fff; border-left-width: 0; }
+.joystick .right { top: 50%; right: 6px; transform: translateY(-50%); border-left-color: #fff; border-right-width: 0; }
 .joystick-knob {
   position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; border-radius: 50%;
   transform: translate(-50%, -50%); background: rgba(255,255,255,.6); border: 2px solid rgba(255,255,255,.9);
