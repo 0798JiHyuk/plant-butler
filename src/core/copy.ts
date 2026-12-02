@@ -47,7 +47,7 @@ export const copy = {
     back: '돌아가서 보기', stay: '더 둘러보기',
   },
   places: {
-    enter: '들어가기', stay: '들어가서 둘러볼 수 있어요.', leave: '밖으로 나가기', guide: '이 자리 이야기', replay: '이야기 다시 보기',
+    enter: '들어가기', stay: '들어가서 둘러볼 수 있어요.', leave: '다시 길로 나가기', guide: '이 자리 이야기', replay: '이야기 다시 보기',
     exitHint: '아래쪽 문으로 나가면 정원으로 이어지는 길이 보여요.',
     /** 첫 대사 앞에 보이는, 말하는 사람이 없는 상황 안내(원고의 "작은 사건"을 줄인 것). */
     setup: { school: '피오가 책상 위의 종이 두 장을 번갈아 보고 있어요.', work: '모루가 작업대에 표지 시안 두 장을 펼쳐 놓았어요.' },
@@ -58,7 +58,7 @@ export const copy = {
     snapshot:'방문 화면은 마지막 서버 저장본이에요. 공개를 끈 뒤에는 새로 불러올 수 없지만, 이미 열어 본 화면이나 캡처는 회수되지 않아요.',
     loading:'불러오는 중이에요.', error:'카페 연결에 문제가 있어요. 잠시 후 다시 눌러주세요.', unavailable:'지금은 이 정원을 방문할 수 없어요. 공개가 꺼져 있거나 저장본이 아직 없을 수 있어요.',
     connecting:'카페에 연결 중', online:'함께 있는 방문자', offline:'카페 연결을 확인해 주세요', replaced:'같은 계정의 다른 창에서 카페에 들어왔어요.',
-    leave:'카페 밖으로', back:'카페로 돌아가기', visit:'정원 보러가기', readonly:'방문 중 · 배치만 둘러볼 수 있어요', stand:'일어나기', retry:'다시 연결',
+    leave:'다시 길로 나가기', back:'카페로 돌아가기', visit:'정원 구경 가기', readonly:'구경하는 중 · 놓인 것은 그대로 둘게요', stand:'이만 일어날게요', retry:'다시 연결',
     occupied:'지금 다른 방문자가 앉아 있어요.', close:'닫기', story:'카페 이야기', saved:'공개 설정을 저장했어요.',
   },
   atlas: {title:'같은 정원, 서로 다른 지도',open:'주민의 지도 펼치기',back:'대화로 돌아가기',nuri:'느리의 지도',moru:'모루의 지도',pio:'피오의 지도',together:'세 지도 함께 보기',mine:'내 지도',blank:'아직 이름 없는 지도',
@@ -79,7 +79,7 @@ export const copy = {
     board: '입구 지도판', greetingQuestion: '느리와 이야기해볼까요?', startQuestion: '지도판의 빈 이름칸을 살펴볼까요?', nuriQuestion: '느리는 이 정원을 어떻게 그렸을까요?',
     moruQuestion: '모루는 왜 다르게 그렸을까요?', pioQuestion: '피오는 무엇을 지도에 남겼을까요?', boardQuestion: '지도판에 다시 대어볼까요?',
     storyDone: '확인한 이야기', storyReady: '볼 수 있는 이야기', storyLocked: '주민의 이야기를 더 만나면 이어져요.',
-    sit: '앉기', stand: '일어나기', seat: '이 자리에서 쉬어가기', sitHint: '가까운 의자에서 앉아볼 수 있어요.',
+    sit: '앉기', stand: '이만 일어날게요', seat: '이 자리에서 쉬어가기', sitHint: '가까운 의자에서 앉아볼 수 있어요.',
     bench: '카페 앞 벤치', quiet: '조용한 자리', reducedMotion: '움직임 줄이기',
     firstHelp: '오른쪽 위 지도를 누르면 걸어온 길이 보여요.', help: '지도 도움말',
     draft: '배치 초안 · 저장 전', saveLayout: '배치 저장', cancelLayout: '취소', undo: '마지막 변경 취소', layoutSaved: '배치를 이 기기에 저장했어요.',
@@ -88,7 +88,7 @@ export const copy = {
     goalClear: '목표 지우기', goalTitle: '기억해 둔 장식', buy: '모루 상점에서 구매', owned: '가진 가구',
     nameDraft: '이야기에 남길 임시 이름', namePending: '이름 작성 보류', emptyName: '지금은 비워두기', nameConfirm: '이 이름 남기기',
     currentChoice: '지도판에 남긴 선택', ownMap: '내 지도', togetherMaps: '세 지도를 함께', blankMap: '이름은 빈칸',finish: '이야기 마치기', continue: '계속 보기',
-    purpose: { garden: '식물과 기록을 보고 쉬는 자리', home: '내 취향으로 꾸미는 자리', shop: '가구를 구경하고 고르는 자리', cafe: '다른 풍경을 보는 야외 벤치', school: '공부 준비에 어울리는 자리', work: '이어갈 일을 남기는 자리', junction: '머그 표지를 따라 이어지는 길' },
+    purpose: { garden: '해낸 작은 일이 쌓이는 곳', home: '아무것도 안 해도 괜찮은 쉬는 곳', shop: '모은 열매로 내 자리를 바꿔 보는 곳', cafe: '말을 걸지 않아도 함께 있는 곳', school: '다음에 준비할 것을 남겨 두는 곳', work: '이어서 할 일을 남겨 두는 곳', junction: '머그 표지를 따라 이어지는 길' },
   },
   world: {
     comeCloser:'조금 더 가까이 가서 눌러 주세요.', shopWalk:'모루 상점 앞까지 걸어가서 물건을 볼 수 있어요.',

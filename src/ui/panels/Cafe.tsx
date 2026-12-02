@@ -18,6 +18,7 @@ function CafeEntry(){
   const toggle=async()=>{setBusy(true);setError(false);try{const value=await gardenSharing(!enabled);setEnabled(value);}catch{setError(true);}finally{setBusy(false);}};
   return <section className="panel cafe-panel" role="dialog" aria-label={copy.cafe.title}>
     <PanelHead title={copy.cafe.title}/><div className="cafe-panel-body">
+      <p className="panel-message">{copy.map.purpose.cafe}</p>
       <p>{copy.cafe.intro}</p>
       <label className="cafe-sharing"><input type="checkbox" checked={enabled} disabled={busy||!loaded} onChange={()=>void toggle()}/>{copy.cafe.share}</label>
       <p className="cafe-note">{copy.cafe.shareNote}</p><p className="cafe-note">{copy.cafe.snapshot}</p>

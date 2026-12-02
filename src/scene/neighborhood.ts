@@ -4,6 +4,7 @@ import type { AppState } from '../core/types';
 import type Phaser from 'phaser';
 import { events } from '../core/events';
 import { copy } from '../core/copy';
+import { BOARDS, NAME_POST, SIGNS, SIGN_SIZE, boardText, signText } from '../core/signs';
 import { SHOP_RANGE } from '../core/interaction';
 
 /** Measured adapter coordinates; the delivery's 1000x700 diagram is never used for collision. */
@@ -17,11 +18,19 @@ export function drawNeighborhood(scene:Phaser.Scene,canInteract:(point:{x:number
     zone.on('pointerdown',()=>{if(canInteract(p,SHOP_RANGE)){if(name==='shop')events.emit('hud-action',{id:'shop'});else events.emit('world-interact',{id:name});}});
   };
   (['shop','cafe','school','work'] as const).forEach(interact);
-  const sign=(x:number,y:number,text:string,left=false)=>{
-    scene.add.image(x,y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(112,82).setFlipX(left).setDepth(y);
-    scene.add.text(x+(left?5:-5),y-46,text,{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(y+1);
-  };
-  sign(2650,1740,copy.map.cafe);sign(2430,1360,copy.map.school);sign(2150,1850,copy.map.garden,true);
+  for(const s of SIGNS){
+    scene.add.image(s.x,s.y,'wood_wayfinder').setOrigin(.5,1).setDisplaySize(SIGN_SIZE.width,SIGN_SIZE.height).setFlipX(!!s.left).setDepth(s.y);
+    scene.add.text(s.x+(s.left?5:-5),s.y-46,signText(s.to),{fontFamily:'sans-serif',fontSize:'12px',fontStyle:'bold',color:'#594327'}).setOrigin(.5).setDepth(s.y+1);
+  }
+  // 건물 이름표: 문 옆에 세운 팻말 그림 위에 이름을 얹는다. 새싹이가 앞뒤로 지나가면 높이(y)에 맞게 가려진다.
+  // 크게 그린 그림을 줄여 보여서 부드럽게(LINEAR=0) 샘플링한다. 이 파일은 map.ts를 거쳐 테스트에도 읽혀 Phaser 값을 가져오지 않는다.
+  scene.textures.get('name_signpost').setFilter(0 as Phaser.Textures.FilterMode);
+  for(const board of BOARDS){
+    const style={fontFamily:"'Apple SD Gothic Neo','Noto Sans KR',sans-serif",fontSize:board.post?'18px':'28px',fontStyle:'bold',color:'#4a2f1a'};
+    if(!board.post){scene.add.text(board.x,board.y,boardText(board.to),style).setOrigin(.5).setResolution(2).setDepth(6);continue;}
+    scene.add.image(board.x,board.y,'name_signpost').setOrigin(.5,1).setDisplaySize(NAME_POST.width,NAME_POST.height).setDepth(board.y);
+    scene.add.text(board.x,board.y-NAME_POST.textFromBottom,boardText(board.to),style).setOrigin(.5).setResolution(2).setDepth(board.y+1);
+  }
   const bench=scene.add.image(CAFE_BENCH.x,CAFE_BENCH.y,'decor_bench').setOrigin(.5,1).setDepth(CAFE_BENCH.y).setInteractive({useHandCursor:true});
   bench.on('pointerdown',()=>{if(canInteract(CAFE_BENCH))events.emit('seat-change',{id:'cafe-bench'});});
   // Board artwork is baked into the background; only story markings are overlaid.
