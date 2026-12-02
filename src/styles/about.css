@@ -1,0 +1,9 @@
+.panel.about-panel { width:min(580px,calc(100% - 24px)); max-height:min(372px,calc(var(--stage-h) - 20px)); box-sizing:border-box; gap:8px; }
+.about-panel > .panel-head, .about-panel > button { flex-shrink:0; }
+.about-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; font-size:14px; line-height:1.6; padding:0 8px; }
+.about-body p, .about-body ol, .about-body ul { margin:0 0 10px; }
+.about-body h3 { margin:10px 0 4px; font-size:15px; color:var(--ink); }
+.about-body ol, .about-body ul { padding-left:22px; }
+.about-body li + li { margin-top:4px; }
+.about-body .about-tagline { font-weight:bold; color:var(--ink); }
+.about-body .panel-note { text-align:left; }

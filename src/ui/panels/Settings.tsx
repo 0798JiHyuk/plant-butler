@@ -1,5 +1,6 @@
 import {canViewAnalytics,openTeamAnalytics} from './TeamAnalytics';
 import {openFeedback} from './Feedback';
+import {openAbout} from './About';
 import { useState,useEffect } from 'react';
 import { bgmGain } from '../../core/bgm';
 import { copy } from '../../core/copy';
@@ -42,6 +43,7 @@ function Settings({ onAccount, onGardenName }: { onAccount?: () => void; onGarde
     <section className="panel settings" role="dialog" aria-label={copy.settings.title}>
       <PanelHead title={copy.settings.title} />
       <div className="settings-body">
+        <button type="button" className="btn btn-secondary" onClick={()=>openAbout(()=>openSettings(onAccount,onGardenName))}>{copy.about.title}</button>
         {team&&<button className="btn btn-secondary" onClick={openTeamAnalytics}>{copy.analytics.title}</button>}
         <p className="panel-note">{copy.analytics.notice}</p>
         {onGardenName && <button type="button" className="btn btn-secondary" onClick={onGardenName}>{copy.world.nameEdit}</button>}
